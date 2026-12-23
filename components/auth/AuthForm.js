@@ -9,8 +9,20 @@ import { clientApi } from "@/lib/clientApi";
 const roleBoxClass =
   "flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-night-edge px-3 font-medium whitespace-nowrap has-checked:border-accent has-checked:text-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent";
 
+const signUpRoles = [
+  { value: "player", label: "Player" },
+  { value: "owner", label: "Turf owner" },
+];
+
+const loginRoles = [
+  { value: "player", label: "Player" },
+  { value: "owner", label: "Owner" },
+  { value: "admin", label: "Admin" },
+];
+
 export default function AuthForm({ mode, defaultRole = "player", nextPath = "/dashboard" }) {
   const isRegister = mode === "register";
+  const roles = isRegister ? signUpRoles : loginRoles;
 
   const [role, setRole] = useState(defaultRole);
   const [error, setError] = useState("");
@@ -44,7 +56,7 @@ export default function AuthForm({ mode, defaultRole = "player", nextPath = "/da
     if (isRegister) {
       sendLogin("/auth/register", { name: form.get("name").trim(), email, password, role });
     } else {
-      sendLogin("/auth/login", { email, password });
+      sendLogin("/auth/login", { email, password, role });
     }
   }
 
@@ -73,35 +85,24 @@ export default function AuthForm({ mode, defaultRole = "player", nextPath = "/da
           </p>
 
           <form onSubmit={handleSubmit} className="mt-8 grid gap-5" noValidate>
-            {isRegister && (
-              <fieldset>
-                <legend className="label">I am here to</legend>
-                <div className="grid grid-cols-2 gap-2">
-                  <label className={roleBoxClass}>
+            <fieldset>
+              <legend className="label">{isRegister ? "Sign up as" : "Log in as"}</legend>
+              <div className={`grid gap-2 ${isRegister ? "grid-cols-2" : "grid-cols-3"}`}>
+                {roles.map((item) => (
+                  <label key={item.value} className={roleBoxClass}>
                     <input
                       type="radio"
                       name="role"
-                      value="player"
-                      checked={role === "player"}
-                      onChange={() => setRole("player")}
+                      value={item.value}
+                      checked={role === item.value}
+                      onChange={() => setRole(item.value)}
                       className="sr-only"
                     />
-                    Play
+                    {item.label}
                   </label>
-                  <label className={roleBoxClass}>
-                    <input
-                      type="radio"
-                      name="role"
-                      value="owner"
-                      checked={role === "owner"}
-                      onChange={() => setRole("owner")}
-                      className="sr-only"
-                    />
-                    List my turf
-                  </label>
-                </div>
-              </fieldset>
-            )}
+                ))}
+              </div>
+            </fieldset>
 
             {isRegister && (
               <label>

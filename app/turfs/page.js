@@ -30,14 +30,6 @@ export default async function TurfsPage({ searchParams }) {
     return text ? `/turfs?${text}` : "/turfs";
   }
 
-  function chipClass(isActive) {
-    const base =
-      "flex h-11 shrink-0 items-center rounded-full px-4 text-sm font-medium whitespace-nowrap";
-    return isActive
-      ? `${base} bg-accent text-night`
-      : `${base} bg-night-2 hover:bg-night-line`;
-  }
-
   return (
     <div className="page pt-12 pb-16 md:pb-24">
       <h1 className="heading-1">Find a turf</h1>
@@ -45,19 +37,39 @@ export default async function TurfsPage({ searchParams }) {
         {total} {total === 1 ? "turf" : "turfs"}
       </p>
 
-      <form className="mt-8 grid gap-3 md:grid-cols-[minmax(0,360px)_220px_max-content] md:items-end">
-        <input type="hidden" name="area" value={area} />
-        <input type="hidden" name="size" value={size} />
-
+      <form
+        key={`${q}|${area}|${size}|${sort}`}
+        className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_170px_150px_200px_max-content] lg:items-end"
+      >
         <label>
-          <span className="label">Search by name</span>
+          <span className="label">Search by name or place</span>
           <input
             type="search"
             name="q"
             defaultValue={q}
-            placeholder="Greenline Arena"
+            placeholder="Greenline Arena or Mirpur"
             className="field"
           />
+        </label>
+
+        <label>
+          <span className="label">Area</span>
+          <select name="area" defaultValue={area} className="field">
+            <option value="">All areas</option>
+            {areas.map((item) => (
+              <option key={item}>{item}</option>
+            ))}
+          </select>
+        </label>
+
+        <label>
+          <span className="label">Size</span>
+          <select name="size" defaultValue={size} className="field">
+            <option value="">Any size</option>
+            {sizes.map((item) => (
+              <option key={item}>{item}</option>
+            ))}
+          </select>
         </label>
 
         <label>
@@ -69,40 +81,10 @@ export default async function TurfsPage({ searchParams }) {
           </select>
         </label>
 
-        <button type="submit" className="btn btn-secondary">
+        <button type="submit" className="btn btn-primary sm:col-span-2 lg:col-span-1">
           Search
         </button>
       </form>
-
-      <div className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
-        <Link href={linkWith({ area: "" })} className={chipClass(area === "")}>
-          All areas
-        </Link>
-        {areas.map((item) => (
-          <Link
-            key={item}
-            href={linkWith({ area: item })}
-            className={chipClass(area === item)}
-          >
-            {item}
-          </Link>
-        ))}
-      </div>
-
-      <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        <Link href={linkWith({ size: "" })} className={chipClass(size === "")}>
-          Any size
-        </Link>
-        {sizes.map((item) => (
-          <Link
-            key={item}
-            href={linkWith({ size: item })}
-            className={chipClass(size === item)}
-          >
-            {item}
-          </Link>
-        ))}
-      </div>
 
       {turfs.length === 0 ? (
         <div className="mt-12">
