@@ -3,7 +3,7 @@ import AuthForm from "@/components/auth/AuthForm";
 import { safeNext } from "@/lib/safeNext";
 import { getCurrentUser } from "@/lib/serverApi";
 
-export const metadata = { title: "Sign up | TurfTime" };
+export const metadata = { title: "Register | TurfTime" };
 
 export default async function RegisterPage({ searchParams }) {
   const { role, next } = await searchParams;
@@ -16,7 +16,7 @@ export default async function RegisterPage({ searchParams }) {
   return (
     <AuthForm
       mode="register"
-      defaultRole={role === "owner" ? "owner" : "player"}
+      defaultRole={role === "owner" ? "owner" : ""}
       nextPath={nextPath}
     />
   );

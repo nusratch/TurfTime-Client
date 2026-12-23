@@ -42,7 +42,7 @@ export default async function Navbar() {
                 href="/register"
                 className="btn btn-primary btn-small ml-2 hidden sm:inline-flex"
               >
-                Sign up
+                Register
               </Link>
             </>
           )}

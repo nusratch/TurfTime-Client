@@ -6,23 +6,16 @@ import Link from "next/link";
 import GoogleButton from "@/components/auth/GoogleButton";
 import { clientApi } from "@/lib/clientApi";
 
-const roleBoxClass =
-  "flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-night-edge px-3 font-medium whitespace-nowrap has-checked:border-accent has-checked:text-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent";
-
-const signUpRoles = [
+const roles = [
   { value: "player", label: "Player" },
   { value: "owner", label: "Turf owner" },
-];
-
-const loginRoles = [
-  { value: "player", label: "Player" },
-  { value: "owner", label: "Owner" },
   { value: "admin", label: "Admin" },
 ];
 
-export default function AuthForm({ mode, defaultRole = "player", nextPath = "/dashboard" }) {
+const chooseRole = "Choose player, turf owner or admin first.";
+
+export default function AuthForm({ mode, defaultRole = "", nextPath = "/dashboard" }) {
   const isRegister = mode === "register";
-  const roles = isRegister ? signUpRoles : loginRoles;
 
   const [role, setRole] = useState(defaultRole);
   const [error, setError] = useState("");
@@ -46,6 +39,8 @@ export default function AuthForm({ mode, defaultRole = "player", nextPath = "/da
     const email = form.get("email").trim();
     const password = form.get("password");
 
+    if (!role) return setError(chooseRole);
+
     if (isRegister && form.get("name").trim() === "") {
       return setError("Enter your name.");
     }
@@ -54,7 +49,13 @@ export default function AuthForm({ mode, defaultRole = "player", nextPath = "/da
     }
 
     if (isRegister) {
-      sendLogin("/auth/register", { name: form.get("name").trim(), email, password, role });
+      sendLogin("/auth/register", {
+        name: form.get("name").trim(),
+        email,
+        password,
+        role,
+        adminCode: form.get("adminCode"),
+      });
     } else {
       sendLogin("/auth/login", { email, password, role });
     }
@@ -85,24 +86,32 @@ export default function AuthForm({ mode, defaultRole = "player", nextPath = "/da
           </p>
 
           <form onSubmit={handleSubmit} className="mt-8 grid gap-5" noValidate>
-            <fieldset>
-              <legend className="label">{isRegister ? "Sign up as" : "Log in as"}</legend>
-              <div className={`grid gap-2 ${isRegister ? "grid-cols-2" : "grid-cols-3"}`}>
+            <label>
+              <span className="label">Are you a?</span>
+              <select
+                name="role"
+                value={role}
+                onChange={(event) => setRole(event.target.value)}
+                className="field"
+              >
+                <option value="" disabled>
+                  Choose one
+                </option>
                 {roles.map((item) => (
-                  <label key={item.value} className={roleBoxClass}>
-                    <input
-                      type="radio"
-                      name="role"
-                      value={item.value}
-                      checked={role === item.value}
-                      onChange={() => setRole(item.value)}
-                      className="sr-only"
-                    />
+                  <option key={item.value} value={item.value}>
                     {item.label}
-                  </label>
+                  </option>
                 ))}
-              </div>
-            </fieldset>
+              </select>
+            </label>
+
+            {isRegister && role === "admin" && (
+              <label>
+                <span className="label">Admin code</span>
+                <input type="password" name="adminCode" autoComplete="off" className="field" />
+                <span className="mt-2 block text-sm text-fog">Only the site team has this code.</span>
+              </label>
+            )}
 
             {isRegister && (
               <label>
@@ -147,7 +156,9 @@ export default function AuthForm({ mode, defaultRole = "player", nextPath = "/da
           </div>
 
           <GoogleButton
-            onCredential={(credential) => sendLogin("/auth/google", { credential, role })}
+            onCredential={(credential) =>
+              role ? sendLogin("/auth/google", { credential, role }) : setError(chooseRole)
+            }
           />
 
           <p className="mt-8 text-sm text-fog">

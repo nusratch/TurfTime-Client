@@ -7,6 +7,8 @@ import { getCurrentUser } from "@/lib/serverApi";
 
 export const metadata = { title: "Dashboard | TurfTime" };
 
+const roleNames = { player: "Player", owner: "Turf owner", admin: "Admin" };
+
 const menus = {
   player: [
     { tab: "overview", label: "Overview" },
@@ -41,7 +43,10 @@ export default async function DashboardPage({ searchParams }) {
       <div className="page pt-8 pb-16 md:pb-24 lg:pt-12">
         <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[220px_minmax(0,1fr)]">
           <nav aria-label="Dashboard" className="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:px-0">
-            <p className="mb-3 hidden truncate text-sm text-muted lg:block">{user.name}</p>
+           <div className="mb-3 hidden lg:block">
+              <p className="truncate font-medium">{user.name}</p>
+              <p className="text-sm text-muted">{roleNames[user.role]} account</p>
+            </div>
             <ul className="flex gap-1 lg:flex-col">
               {menu.map((item) => (
                 <li key={item.tab}>
