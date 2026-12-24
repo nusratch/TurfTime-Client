@@ -3,8 +3,7 @@
 import { useEffect, useRef } from "react";
 import Script from "next/script";
 
-const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
-
+const CLIENT_ID = "662144750770-bamisep36vushk0h6t8t0r9bb3glrarh.apps.googleusercontent.com";
 export default function GoogleButton({ onCredential }) {
   const buttonRef = useRef(null);
 
