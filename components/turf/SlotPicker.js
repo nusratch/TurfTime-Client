@@ -20,7 +20,7 @@ export default function SlotPicker({ turf, days, startDay, startHour, user, curr
 
   function isTaken(slotHour) {
     const hasPassed = dayIndex === 0 && slotHour <= currentHour;
-    return hasPassed || bookedHours.includes(slotHour);
+    return hasPassed || !turf.openHours.includes(slotHour) || bookedHours.includes(slotHour);
   }
 
   async function loadBookedHours(index) {
@@ -172,7 +172,10 @@ export default function SlotPicker({ turf, days, startDay, startHour, user, curr
             </div>
           ))}
         </div>
-        <p className="mt-3 text-[13px] text-fog">Crossed out hours are taken or have passed.</p>
+        <p className="mt-3 text-[13px] text-fog">
+          Crossed out hours are taken, closed or have passed.
+          {dayIndex === 0 && " For an earlier hour, choose another day above."}
+        </p>
 
         <div className="mt-6 border-t border-night-line pt-6">
           {error && (

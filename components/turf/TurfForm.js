@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { clientApi } from "@/lib/clientApi";
+import { formatSlot } from "@/lib/format";
+import { HOUR_GROUPS } from "@/lib/slots";
 import { areas, sizes, turfPhotos } from "@/lib/constants";
 
 const BACK_LINK = "/dashboard?tab=turfs";
@@ -16,7 +18,9 @@ export default function TurfForm({ turf }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    const values = Object.fromEntries(new FormData(event.target));
+    const form = new FormData(event.target);
+    const values = Object.fromEntries(form);
+    values.openHours = form.getAll("openHours").map(Number);
     const price = Number(values.pricePerHour);
 
     if (values.name.trim() === "") return setError("Enter the turf name.");
@@ -25,6 +29,8 @@ export default function TurfForm({ turf }) {
       return setError("Price per hour must be a whole number from 100 to 100,000.");
     }
     if (values.description.trim() === "") return setError("Describe the turf in a sentence or two.");
+
+    if (values.openHours.length === 0) return setError("Choose at least one slot.");
 
     setError("");
     setSending(true);
@@ -107,6 +113,33 @@ export default function TurfForm({ turf }) {
         />
         <span className="mt-2 block text-sm text-muted">Separate each one with a comma.</span>
       </label>
+
+      <fieldset>
+        <legend className="label">Slots players can book</legend>
+        <p className="text-sm text-muted">Tick the hours you are open. They repeat every day.</p>
+        {HOUR_GROUPS.map((group) => (
+          <div key={group.label} className="mt-4">
+            <p className="mb-2 text-sm font-medium">{group.label}</p>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {group.hours.map((hour) => (
+                <label
+                  key={hour}
+                  className="flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-line px-3 text-sm whitespace-nowrap has-checked:border-ink has-checked:font-semibold"
+                >
+                  <input
+                    type="checkbox"
+                    name="openHours"
+                    value={hour}
+                    defaultChecked={turf ? turf.openHours.includes(hour) : true}
+                    className="accent-ink"
+                  />
+                  {formatSlot(hour)}
+                </label>
+              ))}
+            </div>
+          </div>
+        ))}
+      </fieldset>
 
       <fieldset>
         <legend className="label">Photo</legend>

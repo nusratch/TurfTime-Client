@@ -6,16 +6,19 @@ import Link from "next/link";
 import GoogleButton from "@/components/auth/GoogleButton";
 import { clientApi } from "@/lib/clientApi";
 
-const roles = [
+
+const registerRoles = [
   { value: "player", label: "Player" },
   { value: "owner", label: "Turf owner" },
-  { value: "admin", label: "Admin" },
 ];
 
-const chooseRole = "Choose player, turf owner or admin first.";
+const loginRoles = [...registerRoles, { value: "admin", label: "Admin" }];
+
+const chooseRole = "Choose who you are first.";
 
 export default function AuthForm({ mode, defaultRole = "", nextPath = "/dashboard" }) {
   const isRegister = mode === "register";
+  const roles = isRegister ? registerRoles : loginRoles;
 
   const [role, setRole] = useState(defaultRole);
   const [error, setError] = useState("");
@@ -54,7 +57,6 @@ export default function AuthForm({ mode, defaultRole = "", nextPath = "/dashboar
         email,
         password,
         role,
-        adminCode: form.get("adminCode"),
       });
     } else {
       sendLogin("/auth/login", { email, password, role });
@@ -85,34 +87,47 @@ export default function AuthForm({ mode, defaultRole = "", nextPath = "/dashboar
             {isRegister ? "It takes a minute." : "Welcome back."}
           </p>
 
-          <form onSubmit={handleSubmit} className="mt-8 grid gap-5" noValidate>
-            <label>
-              <span className="label">Are you a?</span>
-              <select
-                name="role"
-                value={role}
-                onChange={(event) => setRole(event.target.value)}
-                className="field"
-              >
-                <option value="" disabled>
-                  Choose one
+          <label className="mt-8 block">
+            <span className="label">Are you a?</span>
+            <select
+              name="role"
+              value={role}
+              onChange={(event) => setRole(event.target.value)}
+              className="field"
+            >
+              <option value="" disabled>
+                Choose one
+              </option>
+              {roles.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {item.label}
                 </option>
-                {roles.map((item) => (
-                  <option key={item.value} value={item.value}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+              ))}
+            </select>
+          </label>
 
-            {isRegister && role === "admin" && (
-              <label>
-                <span className="label">Admin code</span>
-                <input type="password" name="adminCode" autoComplete="off" className="field" />
-                <span className="mt-2 block text-sm text-fog">Only the site team has this code.</span>
-              </label>
-            )}
+          {error && (
+            <p role="alert" className="mt-5 rounded-xl border border-danger px-4 py-3 text-sm">
+              {error}
+            </p>
+          )}
 
+          <div className="mt-5">
+            <GoogleButton
+              onCredential={(credential) => sendLogin("/auth/google", { credential, role })}
+            />
+            <p className="mt-2 text-center text-sm text-fog">
+              {sending ? "One moment" : "No password needed with Google."}
+            </p>
+          </div>
+
+          <div className="my-6 flex items-center gap-4 text-sm text-fog">
+            <span className="h-px flex-1 bg-night-line" />
+            or use your email
+            <span className="h-px flex-1 bg-night-line" />
+          </div>
+
+          <form onSubmit={handleSubmit} className="grid gap-5" noValidate>
             {isRegister && (
               <label>
                 <span className="label">Full name</span>
@@ -138,28 +153,10 @@ export default function AuthForm({ mode, defaultRole = "", nextPath = "/dashboar
               )}
             </label>
 
-            {error && (
-              <p role="alert" className="rounded-xl border border-danger px-4 py-3 text-sm">
-                {error}
-              </p>
-            )}
-
             <button type="submit" disabled={sending} className="btn btn-primary w-full">
               {sending ? "One moment" : isRegister ? "Create account" : "Log in"}
             </button>
           </form>
-
-          <div className="my-6 flex items-center gap-4 text-sm text-fog">
-            <span className="h-px flex-1 bg-night-line" />
-            or
-            <span className="h-px flex-1 bg-night-line" />
-          </div>
-
-          <GoogleButton
-            onCredential={(credential) =>
-              role ? sendLogin("/auth/google", { credential, role }) : setError(chooseRole)
-            }
-          />
 
           <p className="mt-8 text-sm text-fog">
             {isRegister ? "Already have an account? " : "New here? "}

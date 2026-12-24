@@ -19,12 +19,17 @@ export default async function Navbar() {
         </Link>
 
         <div className="flex items-center gap-1">
-          <Link href="/turfs" className={`${linkClass} ${user ? "hidden sm:flex" : ""}`}>
+          <Link href="/turfs" className={`${linkClass} hidden min-[420px]:flex`}>
             Find a turf
           </Link>
 
           {user ? (
             <>
+              {user.role === "owner" && (
+                <Link href="/dashboard/turfs/new" className={`${linkClass} hidden md:flex`}>
+                  List your turf
+                </Link>
+              )}
               <Link href="/dashboard" className={linkClass}>
                 Dashboard
               </Link>
@@ -32,15 +37,12 @@ export default async function Navbar() {
             </>
           ) : (
             <>
-              <Link href="/register?role=owner" className={`${linkClass} hidden md:flex`}>
-                List your turf
-              </Link>
               <Link href="/login" className={linkClass}>
                 Log in
               </Link>
               <Link
                 href="/register"
-                className="btn btn-primary btn-small ml-2 hidden sm:inline-flex"
+                className="btn btn-primary btn-small ml-1 sm:ml-2"
               >
                 Register
               </Link>

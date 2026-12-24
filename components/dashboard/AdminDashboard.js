@@ -151,7 +151,7 @@ async function Payments() {
 
       {bookings.length === 0 ? (
         <div className="mt-4">
-          <EmptyState text="No bookings have been paid for yet." />
+          <EmptyState text="No bookings yet." />
         </div>
       ) : (
         <ul className={`${listClass} mt-8`}>

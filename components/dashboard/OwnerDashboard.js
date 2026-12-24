@@ -142,7 +142,7 @@ async function MyTurfs() {
       ) : (
         <ul className={`${listClass} mt-8`}>
           {turfs.map((turf) => (
-            <li key={turf.id} className={`${rowClass} md:grid-cols-[48px_minmax(0,1fr)_120px_200px]`}>
+            <li key={turf.id} className={`${rowClass} md:grid-cols-[48px_minmax(0,1fr)_120px_270px]`}>
               <Thumbnail src={turf.photos[0]} />
               <div className="col-span-2 min-w-0 md:col-span-1">
                 <p className="font-semibold">
@@ -162,7 +162,7 @@ async function MyTurfs() {
               </p>
               <div className="col-span-3 flex flex-wrap items-center gap-2 md:col-span-1 md:justify-end">
                 <Link href={`/dashboard/turfs/${turf.id}/edit`} className="btn btn-outline btn-small">
-                  Edit
+                  Edit turf and slots
                 </Link>
                 <ActionButton path={`/turfs/${turf.id}`} method="DELETE" className={dangerLinkClass} confirm>
                   Delete
