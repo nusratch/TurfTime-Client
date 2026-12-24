@@ -37,6 +37,9 @@ export default async function Navbar() {
             </>
           ) : (
             <>
+                          <Link href="/register?next=/turfs" className={`${linkClass} hidden sm:flex`}>
+                Book your turf
+              </Link>
               <Link href="/login" className={linkClass}>
                 Log in
               </Link>
